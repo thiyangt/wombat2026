@@ -142,7 +142,7 @@ editor: source
 
 ::: {.column width="45%"}
 
-![](elephants.png){width="100%"}
+![](elephants.png){width="95%"}
 
 :::
 
@@ -196,8 +196,6 @@ library(gganimate)
 
 
 
-- How do human settlements, roads and fences influence their roaming routes?
-
 # Can we know where an elephant is right now, even when it is deep inside a forest?
 
 
@@ -228,7 +226,7 @@ library(gganimate)
 :::
 :::
 
-# Pinnawala Elephant Orphanage
+## Pinnawala Elephant Orphanage
 
 
 
@@ -666,7 +664,51 @@ ggplot() +
   ) +
   theme_minimal()
 ```
+## 
 
+```{r}
+library(dplyr)
+library(ggplot2)
+library(scales)
+
+habitat_month <- trk_ele |>
+  st_drop_geometry() |>
+  count(month, habitat, name = "n") |>
+  group_by(month) |>
+  mutate(proportion = n / sum(n)) |>
+  ungroup() |>
+  mutate(
+    month = factor(month, levels = 1:12, labels = month.abb),
+    season = if_else(as.integer(month) %in% 5:9, "Dry", "Wet")
+  )
+
+ggplot(
+  habitat_month,
+  aes(x = month, y = proportion, fill = habitat)
+) +
+  geom_col(width = 0.8, colour = "white", linewidth = 0.2) +
+  scale_y_continuous(
+    labels = label_percent(),
+    limits = c(0, 1),
+    expand = c(0, 0)
+  ) +
+  scale_fill_brewer(palette = "Set2") +
+  labs(
+    title = "Monthly Habitat Use of Elephants",
+    x = "Month",
+    y = "Proportion of GPS observations",
+    fill = "Habitat"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.background = element_rect(fill = "white", colour = NA),
+    panel.grid.minor = element_blank(),
+    axis.text.x = element_text(face = "bold"),
+    legend.position = "bottom"
+  )
+```
+
+# {background-image="gland.png" background-size="contain"}
 
 ## Movement metrics: `movement_metrics`
 
@@ -690,8 +732,16 @@ movement_variables <- tibble::tribble(
 knitr::kable(
   movement_variables,
   col.names = c("Variable", "Description", "Unit / Type"),
-  caption = "Spatial and movement variables in a trackable object"
-)
+  align = c("l", "l", "l")
+) |>
+  kableExtra::kable_styling(
+    font_size = 23,
+    full_width = FALSE,
+    position = "left"
+  ) |>
+  kableExtra::column_spec(1, width = "10em") |>
+  kableExtra::column_spec(2, width = "30em") |>
+  kableExtra::column_spec(3, width = "12em")
 ```
 
 
@@ -707,11 +757,7 @@ movmat <- movement_metrics(
 movmat |> select(1, 3,  18:24) 
 ```
 
-##
 
-```{r}
-movmat |> select(1, 3,  18:24) |> knitr::kable()
-```
 
 ##
 
@@ -1405,3 +1451,451 @@ fregression
 ```
 
 ## 
+
+
+## Historical Matching and Median-Based Forecasting
+
+::: {.columns}
+
+::: {.column width="50%"}
+
+
+- Forecasts animal locations by identifying historical observations
+close to the latest recorded location and using their subsequent movement displacements. 
+
+- The median historical displacement is used to estimate future locations. 
+
+:::
+
+::: {.column width="50%"}
+![](medianmatch.png){width="100%"}
+:::
+:::
+
+##
+
+```{r, echo=TRUE}
+track_forecast_step_locationmatch(january_trk, radius = 3000, horizon = 3)
+```
+
+## 
+
+::: {.columns}
+
+::: {.column width="50%"}
+
+Forecasts animal locations by identifying historical observations
+spatially close to the latest recorded location. 
+
+Subsequent movements from these historical observations are combined using **distance-based exponential weights**.
+:::
+
+::: {.column width="50%"}
+
+![](medianmatch.png){width="100%"}
+:::
+:::
+
+##
+
+```{r, echo=TRUE}
+twt <- track_forecast_weighted_locationmatch(january_trk, radius = 3000, horizon = 3)
+twt
+```
+
+
+## Step-Length and Turning-Angle-Based Forecasting
+
+Forecasts animal locations using recent movement step lengths
+and turning angles.
+
+
+
+##
+
+```{r, echo=TRUE}
+steplenang <- track_forecast_step(january_trk,
+                    horizon = 3)
+steplenang
+```
+
+# 
+
+```{r}
+library(sf)
+library(dplyr)
+library(ggplot2)
+
+# Feb data 
+feb_data <- a1a2_trk %>%
+  filter(format(datetime, "%m") == "02")
+feb_data <- feb_data[c(1, 2, 3, 671, 672, 673),]
+
+```
+
+```{r}
+library(sf)
+library(dplyr)
+library(ggplot2)
+library(grid)
+
+# 1. Original GPS observations for A1
+a1_actual <- feb_data |>
+  filter(COLLARID == "A1") |>
+  arrange(datetime)
+
+# 2. Helper function to standardise forecast outputs
+prepare_forecast <- function(x, method_name) {
+
+  if (inherits(x, "sf")) {
+    x <- st_drop_geometry(x)
+  }
+
+  if ("horizon" %in% names(x)) {
+    x$forecast_step <- x$horizon
+  } else if ("step" %in% names(x)) {
+    x$forecast_step <- x$step
+  } else {
+    x <- x |>
+      group_by(COLLARID) |>
+      arrange(datetime, .by_group = TRUE) |>
+      mutate(forecast_step = row_number()) |>
+      ungroup()
+  }
+
+  x |>
+    transmute(
+      COLLARID,
+      datetime,
+      step = forecast_step,
+      LON,
+      LAT,
+      method = method_name
+    )
+}
+
+# 3. Combine all five forecasting methods
+a1_forecast <- bind_rows(
+
+  prepare_forecast(
+    steplenang,
+    "Step-length and turning-angle"
+  ),
+
+  prepare_forecast(
+    twt,
+    "Weighted location matching"
+  ),
+
+  prepare_forecast(
+    fbaseline,
+    "Baseline"
+  ),
+
+  prepare_forecast(
+    fsmooth,
+    "Smoothing"
+  ),
+
+  prepare_forecast(
+    fregression,
+    "Regression location matching"
+  )
+
+) |>
+  filter(COLLARID == "A1") |>
+  arrange(method, step)
+
+# 4. Create original trajectory line segments
+a1_actual_segments <- a1_actual |>
+  arrange(datetime) |>
+  mutate(
+    lon_end = lead(LON),
+    lat_end = lead(LAT)
+  ) |>
+  filter(
+    !is.na(lon_end),
+    !is.na(lat_end)
+  )
+
+# 5. Create forecast trajectory line segments
+a1_forecast_segments <- a1_forecast |>
+  group_by(method) |>
+  arrange(step, .by_group = TRUE) |>
+  mutate(
+    lon_end = lead(LON),
+    lat_end = lead(LAT)
+  ) |>
+  filter(
+    !is.na(lon_end),
+    !is.na(lat_end)
+  ) |>
+  ungroup()
+
+# 6. Forecast colours
+forecast_colours <- c(
+  "Step-length and turning-angle" = "#1b9e77",
+  "Weighted location matching" = "#d95f02",
+  "Baseline" = "#7570b3",
+  "Smoothing" = "#e7298a",
+  "Regression location matching" = "#66a61e"
+)
+
+# 7. Plot all trajectories
+ggplot() +
+
+  # Original GPS trajectory: directional line segments
+  geom_segment(
+    data = a1_actual_segments,
+    aes(
+      x = LON,
+      y = LAT,
+      xend = lon_end,
+      yend = lat_end
+    ),
+    colour = "black",
+    arrow = arrow(
+      length = unit(2, "mm"),
+      type = "closed"
+    ),
+    linewidth = 0.9
+  ) +
+
+  # Original GPS locations
+  geom_point(
+    data = a1_actual,
+    aes(LON, LAT),
+    colour = "black",
+    size = 2
+  ) +
+
+  # Forecast trajectories: directional line segments
+  geom_segment(
+    data = a1_forecast_segments,
+    aes(
+      x = LON,
+      y = LAT,
+      xend = lon_end,
+      yend = lat_end,
+      colour = method
+    ),
+    arrow = arrow(
+      length = unit(2, "mm"),
+      type = "closed"
+    ),
+    linewidth = 0.9
+  ) +
+
+  # Forecast locations
+  geom_point(
+    data = a1_forecast,
+    aes(
+      x = LON,
+      y = LAT,
+      colour = method,
+      shape = method
+    ),
+    size = 2.5
+  ) +
+
+  # Forecast method colours
+  scale_colour_manual(
+    values = forecast_colours
+  ) +
+
+  labs(
+    title = "A1 Elephant: Actual and Forecast Trajectories",
+    subtitle = "Directional arrows indicate the chronological order of movement",
+    x = "Longitude",
+    y = "Latitude",
+    colour = "Trajectory",
+    shape = "Forecast method"
+  ) +
+
+  coord_cartesian() +
+
+  theme_minimal() +
+
+  theme(
+    legend.position = "bottom",
+    plot.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+```
+
+# 
+
+```{r}
+library(sf)
+library(dplyr)
+library(ggplot2)
+
+# Feb data 
+feb_data <- a1a2_trk %>%
+  filter(format(datetime, "%m") == "02")
+feb_data <- feb_data[c(1, 2, 3, 671, 672, 673),]
+
+```
+
+##
+
+```{r}
+library(sf)
+library(dplyr)
+library(ggplot2)
+library(grid)
+
+# 1. Original GPS observations for A1
+a2_actual <- feb_data |>
+  filter(COLLARID == "A2") |>
+  arrange(datetime)
+
+
+# 3. Combine all five forecasting methods
+a2_forecast <- bind_rows(
+
+  prepare_forecast(
+    steplenang,
+    "Step-length and turning-angle"
+  ),
+
+  prepare_forecast(
+    twt,
+    "Weighted location matching"
+  ),
+
+  prepare_forecast(
+    fbaseline,
+    "Baseline"
+  ),
+
+  prepare_forecast(
+    fsmooth,
+    "Smoothing"
+  ),
+
+  prepare_forecast(
+    fregression,
+    "Regression location matching"
+  )
+
+) |>
+  filter(COLLARID == "A2") |>
+  arrange(method, step)
+
+# 4. Create original trajectory line segments
+a2_actual_segments <- a2_actual |>
+  arrange(datetime) |>
+  mutate(
+    lon_end = lead(LON),
+    lat_end = lead(LAT)
+  ) |>
+  filter(
+    !is.na(lon_end),
+    !is.na(lat_end)
+  )
+
+# 5. Create forecast trajectory line segments
+a2_forecast_segments <- a2_forecast |>
+  group_by(method) |>
+  arrange(step, .by_group = TRUE) |>
+  mutate(
+    lon_end = lead(LON),
+    lat_end = lead(LAT)
+  ) |>
+  filter(
+    !is.na(lon_end),
+    !is.na(lat_end)
+  ) |>
+  ungroup()
+
+# 6. Forecast colours
+forecast_colours <- c(
+  "Step-length and turning-angle" = "#1b9e77",
+  "Weighted location matching" = "#d95f02",
+  "Baseline" = "#7570b3",
+  "Smoothing" = "#e7298a",
+  "Regression location matching" = "#66a61e"
+)
+
+# 7. Plot all trajectories
+ggplot() +
+
+  # Original GPS trajectory: directional line segments
+  geom_segment(
+    data = a2_actual_segments,
+    aes(
+      x = LON,
+      y = LAT,
+      xend = lon_end,
+      yend = lat_end
+    ),
+    colour = "black",
+    arrow = arrow(
+      length = unit(2, "mm"),
+      type = "closed"
+    ),
+    linewidth = 0.9
+  ) +
+
+  # Original GPS locations
+  geom_point(
+    data = a1_actual,
+    aes(LON, LAT),
+    colour = "black",
+    size = 2
+  ) +
+
+  # Forecast trajectories: directional line segments
+  geom_segment(
+    data = a2_forecast_segments,
+    aes(
+      x = LON,
+      y = LAT,
+      xend = lon_end,
+      yend = lat_end,
+      colour = method
+    ),
+    arrow = arrow(
+      length = unit(2, "mm"),
+      type = "closed"
+    ),
+    linewidth = 0.9
+  ) +
+
+  # Forecast locations
+  geom_point(
+    data = a2_forecast,
+    aes(
+      x = LON,
+      y = LAT,
+      colour = method,
+      shape = method
+    ),
+    size = 2.5
+  ) +
+
+  # Forecast method colours
+  scale_colour_manual(
+    values = forecast_colours
+  ) +
+
+  labs(
+    title = "A2 Elephant: Actual and Forecast Trajectories",
+    subtitle = "Directional arrows indicate the chronological order of movement",
+    x = "Longitude",
+    y = "Latitude",
+    colour = "Trajectory",
+    shape = "Forecast method"
+  ) +
+
+  coord_cartesian() +
+
+  theme_minimal() +
+
+  theme(
+    legend.position = "bottom",
+    plot.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+```
