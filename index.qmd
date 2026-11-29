@@ -1950,3 +1950,21 @@ ggplot() +
     panel.grid.minor = element_blank()
   )
 ```
+
+## Thank You!
+
+<br>
+
+### Explore `trackable`
+
+```{r, echo=TRUE,eval=FALSE}
+# Install trackable
+pak::pak("thiyangt/trackable")
+
+# Load the package
+library(trackable)
+```
+
+<br>
+
+### Email: ttalagala@sjp.ac.lk
