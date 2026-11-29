@@ -126,11 +126,15 @@ editor: source
 :::
 :::
 
+# {background-image="map2.png" background-size="contain"}
+
 ##
 
 ::: {.columns}
 
 ::: {.column width="55%"}
+
+
 
 ### Sri Lanka
 
