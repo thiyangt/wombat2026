@@ -152,7 +152,7 @@ editor: source
 
 :::
 
-## Pinnawala Elephant Orphanage
+## Pinnawala elephant orphanage
 
 ::: {.columns}
 
@@ -192,7 +192,7 @@ editor: source
 ## {background-image="p6.png" background-size="contain"}
 
 
-## Elephant Rani at Pinnewela Elephant Orphanage
+## Elephant Rani at Pinnewela elephant orphanage
 
 ```{r}
 library(dplyr)
@@ -225,7 +225,7 @@ library(gganimate)
 
 
 
-## Understanding Elephants 
+## Understanding elephants 
 
 - Which forests, grasslands and protected areas do they inhabit?
 
@@ -305,7 +305,7 @@ elephants |> select(elephant, datetime, lon, lat)
 
 
 
-## Other variables
+## Variables derived 
 
 | Dimension | Categories |
 |:---|:---|
