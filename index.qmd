@@ -148,6 +148,61 @@ editor: source
 
 :::
 
+## Pinnawala Elephant Orphanage
+
+::: {.columns}
+
+::: {.column width="55%"}
+
+- Quantify daily distance travelled, movement speed and activity duration.
+
+- Examine variations in movement across different times of the day.
+
+- Identify periods of high and low movement activity.
+
+:::
+
+
+
+::: {.column width="45%"}
+
+![](front.jpeg){width="100%"}
+
+:::
+:::
+
+##
+
+![](pin1.mp4)
+
+
+
+## {background-image="p1.png" background-size="contain"}
+
+## {background-image="p2.png" background-size="contain"}
+
+## {background-image="p3.png" background-size="contain"}
+
+## {background-image="p4.png" background-size="contain"}
+
+## {background-image="p6.png" background-size="contain"}
+
+
+## Elephant Rani at Pinnewela Elephant Orphanage
+
+```{r}
+library(dplyr)
+library(lubridate)
+library(trackable)
+rani <- pinnawala |>
+  mutate(
+    datetime = ymd_hm(paste("2026-10-12", time)),
+    id = "Rani",
+    location = "Pinnawala"
+  ) %>%
+  select(id, datetime, longitude, latitude, location)
+rani
+```
 
 
 
@@ -226,9 +281,9 @@ library(gganimate)
 :::
 :::
 
-## Pinnawala Elephant Orphanage
+# {background-image="mapuw.png" background-size="contain"}
 
-
+## Main variables
 
 ```{r}
 male <- read_csv(here("data/elephant_fixes_2025male.csv"))
@@ -241,14 +296,10 @@ elephants <- bind_rows(
   male_tracks,
   female_tracks
 )
+elephants |> select(elephant, datetime, lon, lat)
 ```
 
-## Data
 
-```{r}
-dt <- elephants |> select(elephant, datetime, lon, lat) |> head(6)
-knitr::kable(dt)
-```
 
 ## Other variables
 
@@ -348,7 +399,6 @@ ggplot() +
 ```
 
 
-
 ## `trackable`
 
 ```{r, echo=TRUE}
@@ -387,8 +437,7 @@ track_validate(trk_ele)
 ```{r}
 #| warnings: false
 #| messages: false
-#| fig.height: 8
-#| fig.width: 15
+#| out.height: "100%"
 library(ggplot2)
 library(ggspatial)
 library(sf)
@@ -952,7 +1001,12 @@ ggplot(hulls_monthly) +
   theme(
     legend.position = "top",
     strip.text = element_text(face = "bold"),
-    panel.grid = element_line(colour = "grey90")
+    panel.grid = element_line(colour = "grey90"),
+     axis.text.x = element_text(
+    angle = 45,
+    hjust = 1,
+    vjust = 1
+  )
   )
 ```
 
@@ -1017,9 +1071,6 @@ seasonal <- track_seasonality(
 )
 seasonal
 ```
-
-## Forecasting
-
 
 ## Data
 
