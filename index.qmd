@@ -442,7 +442,7 @@ ggplot() +
 
 ```
 
-## Wet Period (January 2, December 12)
+## Wet Period 
 
 ```{r}
 library(dplyr)
@@ -500,7 +500,7 @@ ggplot() +
   theme_minimal()
 ```
 
-## Wet Period (January 2, December 12)
+## Wet Period 
 
 ```{r}
 library(dplyr)
@@ -549,7 +549,7 @@ ggplot() +
   ) +
   theme_minimal()
 ```
-
+# {background-image="map.tiff" background-size="contain"}
 
 ## Dry Period
 
@@ -941,7 +941,7 @@ stops_2h
 ```{r, eval=FALSE, echo=TRUE}
 stops_2h <- track_stop(
   trk_ele,
-  speed_threshold = 0.2,
+  speed_threshold = 1,
   min_duration = 7200,
   radius = 50
 )
@@ -954,16 +954,454 @@ stops_2h
 
 `radius` = 50	GPS locations during the stopping period must remain within a 50 m radius.
 
-```{r, eval=FALSE, echo=TRUE}
-stops_2h <- track_stop(
-  trk_ele,
-  speed_threshold = 0.2,
-  min_duration = 7200,
-  radius = 50
+## 
+
+```{r, echo=TRUE}
+sl_seasons <- list(
+  First_Intermonsoon = c(3, 4),
+  Southwest_Monsoon = c(5, 6, 7, 8, 9),
+  Second_Intermonsoon = c(10, 11),
+  Northeast_Monsoon = c(12, 1, 2)
 )
-stops_2h
+
+seasonal <- track_seasonality(
+  trk_ele,
+  by = "season",
+  seasons = sl_seasons
+)
+seasonal
 ```
+
+## Forecasting
+
+
+## Data
+
+
+```{r, warning=FALSE, message=FALSE}
+a1a2 <- read_csv("donot/df_combined.csv")
+a1a2_trk <- trackable(
+  data = a1a2,
+  time = datetime,
+  x = LON,
+  y = LAT,
+  key = COLLARID,
+  crs = 4326
+)
+a1a2_trk
+```
+
+
+
+
+
+##
+
+ 
+
+```{r}
+january_trk <- a1a2_trk %>%
+  filter(
+    year(datetime) == 2025,
+    month(datetime) == 1
+  ) %>%
+  arrange(COLLARID, datetime)
+
+```
+
+```{r}
+library(dplyr)
+library(ggplot2)
+library(sf)
+
+january_plot <- january_trk %>%
+  arrange(COLLARID, datetime) %>%
+  group_by(COLLARID) %>%
+  mutate(
+    point_type = if_else(
+      row_number() > n() - 10,
+      "Last 10 points",
+      "Earlier points"
+    )
+  ) %>%
+  ungroup()
+
+ggplot(
+  sf::st_drop_geometry(january_plot),
+  aes(x = LON, y = LAT, colour = COLLARID)
+) +
+  geom_path(
+    aes(group = COLLARID),
+    linewidth = 0.6,
+    alpha = 0.7
+  ) +
+  geom_point(
+    data = ~ filter(.x, point_type == "Earlier points"),
+    size = 0.8,
+    alpha = 0.6
+  ) +
+  facet_wrap(~ COLLARID) +
+  scale_colour_manual(
+    values = c(
+      "A1" = "#1b9e77",
+      "A2" = "#d95f02"
+    )
+  ) +
+  labs(
+    title = "Elephant movement paths",
+    subtitle = "",
+    x = "Longitude",
+    y = "Latitude"
+  ) +
+  coord_cartesian() +
+  theme(
+    legend.position = "none",
+    strip.text = element_text(face = "bold")
+  )
+```
+
+##
+
+```{r}
+library(dplyr)
+library(ggplot2)
+library(sf)
+
+january_plot <- january_trk %>%
+  arrange(COLLARID, datetime) %>%
+  group_by(COLLARID) %>%
+  mutate(
+    point_type = if_else(
+      row_number() > n() - 10,
+      "Last 10 points",
+      "Earlier points"
+    )
+  ) %>%
+  ungroup()
+
+ggplot(
+  sf::st_drop_geometry(january_plot),
+  aes(x = LON, y = LAT, colour = COLLARID)
+) +
+  geom_path(
+    aes(group = COLLARID),
+    linewidth = 0.6,
+    alpha = 0.7
+  ) +
+  geom_point(
+    data = ~ filter(.x, point_type == "Earlier points"),
+    size = 0.8,
+    alpha = 0.6
+  ) +
+  geom_point(
+    data = ~ filter(.x, point_type == "Last 10 points"),
+    size = 2.2
+  ) +
+  facet_wrap(~ COLLARID, scales = "free") +
+  scale_colour_manual(
+    values = c(
+      "A1" = "#1b9e77",
+      "A2" = "#d95f02"
+    )
+  ) +
+  labs(
+    title = "Elephant movement paths",
+    subtitle = "",
+    x = "Longitude",
+    y = "Latitude"
+  ) +
+  coord_cartesian() +
+  theme(
+    legend.position = "none",
+    strip.text = element_text(face = "bold")
+  )
+```
+
+##
+
+```{r}
+library(dplyr)
+library(ggplot2)
+library(sf)
+
+january_plot <- january_trk %>%
+  arrange(COLLARID, datetime) %>%
+  group_by(COLLARID) %>%
+  mutate(
+    point_type = if_else(
+      row_number() > n() - 10,
+      "Last 10 points",
+      "Earlier points"
+    )
+  ) %>%
+  ungroup()
+
+ggplot(
+  sf::st_drop_geometry(january_plot),
+  aes(x = LON, y = LAT, colour = COLLARID)
+) +
+  geom_path(
+    aes(group = COLLARID),
+    linewidth = 0.6,
+    alpha = 0.7
+  ) +
+  geom_point(
+    data = ~ filter(.x, point_type == "Earlier points"),
+    size = 0.8,
+    alpha = 0.6
+  ) +
+  geom_point(
+    data = ~ filter(.x, point_type == "Last 10 points"),
+    size = 2.2,
+    col="black"
+  ) +
+  facet_wrap(~ COLLARID, scales = "free") +
+  scale_colour_manual(
+    values = c(
+      "A1" = "#1b9e77",
+      "A2" = "#d95f02"
+    )
+  ) +
+  labs(
+    title = "Elephant movement paths",
+    subtitle = "January trajectories highlighting the last 10 GPS observations",
+    x = "Longitude",
+    y = "Latitude"
+  ) +
+  coord_cartesian() +
+  theme(
+    legend.position = "none",
+    strip.text = element_text(face = "bold")
+  )
+```
+
+##
+
+```{r}
+#| out.height: "100%"
+#| out.width: "100%"
+library(dplyr)
+library(ggplot2)
+library(sf)
+library(plotly)
+# Select the last 10 observations for each collar
+last10_trk <- january_trk %>%
+  arrange(COLLARID, datetime) %>%
+  group_by(COLLARID) %>%
+  slice_tail(n = 10) %>%
+  ungroup()
+
+ap <- ggplot(
+  sf::st_drop_geometry(january_trk),
+  aes(x = LON, y = LAT, colour = COLLARID)
+) +
+  # Complete trajectory
+  geom_path(
+    aes(group = COLLARID),
+    linewidth = 0.5,
+    alpha = 0.25
+  ) +
+  # Last 10 observations with directional arrows
+  geom_segment(
+    data = sf::st_drop_geometry(last10_trk) %>%
+      arrange(COLLARID, datetime) %>%
+      group_by(COLLARID) %>%
+      mutate(
+        lon_end = lead(LON),
+        lat_end = lead(LAT)
+      ) %>%
+      filter(!is.na(lon_end)) %>%
+      ungroup(),
+    aes(
+      x = LON,
+      y = LAT,
+      xend = lon_end,
+      yend = lat_end
+    ),
+    arrow = arrow(
+      length = unit(2, "mm"),
+      type = "closed"
+    ),
+    linewidth = 0.9
+  ) +
+  # Last 10 GPS points
+  geom_point(
+    data = sf::st_drop_geometry(last10_trk),
+    size = 2
+  ) +
+  facet_wrap(~ COLLARID, scales = "free") +
+  scale_colour_manual(
+    values = c(
+      "A1" = "#1b9e77",
+      "A2" = "#d95f02"
+    )
+  ) +
+  coord_cartesian() +
+  labs(
+    title = "Recent elephant movement trajectories",
+    subtitle = "January trajectories highlighting the last 10 GPS observations",
+    x = "Longitude",
+    y = "Latitude"
+  ) +
+  theme(
+    legend.position = "none",
+    strip.text = element_text(face = "bold")
+  )
+ap
+```
+
+
+## Mean Velocity Forecasting
+
+1. Select recent observations: Use the most recent $n$ GPS fixes for each animal.
+
+2. Convert coordinates: Transform geographic coordinates (longitude/latitude) into a local Azimuthal Equidistant projection (metres).
+
+##
+
+3. Estimate mean velocity
+
+Estimate mean velocity from the most recent $n$ GPS observations.
+
+For $i = 1,\ldots,n-1$:
+
+$$
+v_{x,i} = \frac{x_{i+1}-x_i}{\Delta t_i},
+\qquad
+v_{y,i} = \frac{y_{i+1}-y_i}{\Delta t_i}
+$$
+
+$$
+\bar{v}_x = \frac{1}{n-1}\sum_{i=1}^{n-1}v_{x,i},
+\qquad
+\bar{v}_y = \frac{1}{n-1}\sum_{i=1}^{n-1}v_{y,i}
+$$
+
+##
+
+4. Forecast future locations
+
+For forecast step $h=1,\ldots,H$:
+
+$$
+\boxed{
+\begin{aligned}
+\hat{x}_{T+h} &= x_T + h\Delta t\,\bar{v}_x\\
+\hat{y}_{T+h} &= y_T + h\Delta t\,\bar{v}_y
+\end{aligned}
+}
+$$
+
 
 ## 
 
+```{r, echo=TRUE}
+fbaseline <- track_forecast_baseline(
+  january_trk, 
+  n=3, 
+  horizon = 3)
+fbaseline                                   
+```
 
+## Weighted Movement Velocity Forecasting 
+
+**Calculate Exponential Decay Weights**
+
+Assign greater weights to more recent movement velocities.
+
+$$
+w_i = \frac{\lambda^{m-i}}
+{\sum_{j=1}^{m}\lambda^{m-j}}
+$$
+
+- $\lambda$: decay parameter ($0 < \lambda \leq 1$)
+- $m = n-1$: number of estimated movement velocities
+- $i$: index of the movement velocity ($i=1,\ldots,m$)
+
+## 
+
+Calculate the weighted average velocity in each coordinate direction.
+
+$$
+\hat{v}_x = \sum_{i=1}^{m} w_i v_{x,i}
+\qquad
+\hat{v}_y = \sum_{i=1}^{m} w_i v_{y,i}
+$$
+
+Recent movements contribute more to the estimated velocity.
+
+## 
+
+Extrapolate from the latest observed location using the estimated weighted velocities.
+
+$$
+\hat{x}_{T+h} = x_T + h\hat{v}_x
+$$
+
+$$
+\hat{y}_{T+h} = y_T + h\hat{v}_y
+$$
+
+where:
+
+- $(x_T,y_T)$: latest observed location
+- $h$: forecasting horizon in hours
+- $(\hat{v}_x,\hat{v}_y)$: estimated weighted average velocity
+
+##
+
+```{r, echo=TRUE}
+fsmooth <- track_forecast_smooth(january_trk,
+                      horizon = 3)
+fsmooth
+```
+
+
+
+
+## Historical Matching and Regression-Based Forecasting
+
+::: {.columns}
+
+::: {.column width="60%"}
+1. Define a search radius around the current location.
+
+
+
+2. Identify historical locations within the search radius and specified lookback time window.
+
+
+
+3. Fit a regression model using the matched historical locations and their subsequent movements.
+
+
+
+4. Predict the next location.
+:::
+
+::: {.column width="40%"}
+![](reg.png){width="100%"}
+:::
+
+:::
+
+
+##
+
+```{r, echo=TRUE}
+fregression <- track_forecast_regression_locationmatch(
+  january_trk, radius = 3000, horizon = 3)
+fregression
+```
+
+##
+
+`lookback`: Historical search window in hours. Defaults to Inf.
+
+```{r, echo=TRUE}
+fregression <- track_forecast_regression_locationmatch(
+  january_trk, radius = 3000, horizon = 3, lookback = 72)
+fregression
+```
+
+## 
