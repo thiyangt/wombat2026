@@ -1979,3 +1979,28 @@ library(trackable)
 <br>
 
 ### Email: ttalagala@sjp.ac.lk
+
+
+## Target-directed, behaviour-dependent correlated random walk
+
+Behaviour-State-Dependent Correlated Random Walk (CRW)
+
+# {background-image="do1.png" background-size="contain"}
+
+# {background-image="d02.png" background-size="contain"}
+
+# {background-image="d1.png" background-size="contain"}
+
+# {background-image="d2.png" background-size="contain"}
+
+# {background-image="d3.png" background-size="contain"}
+
+# {background-image="d4.png" background-size="contain"}
+
+# {background-image="d5.png" background-size="contain"}
+
+# {background-image="d6.png" background-size="contain"}
+
+# {background-image="d7.png" background-size="contain"}
+
+# {background-image="d8.png" background-size="contain"}
