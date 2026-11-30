@@ -1661,7 +1661,7 @@ a1_forecast <- bind_rows(
 
   prepare_forecast(
     fbaseline,
-    "Baseline"
+    "Mean velocity"
   ),
 
   prepare_forecast(
@@ -1764,8 +1764,8 @@ ggplot() +
     aes(
       x = LON,
       y = LAT,
-      colour = method,
-      shape = method
+      colour = method
+      #shape = method
     ),
     size = 2.5
   ) +
@@ -1838,7 +1838,7 @@ a2_forecast <- bind_rows(
 
   prepare_forecast(
     fbaseline,
-    "Baseline"
+    "Mean velocity"
   ),
 
   prepare_forecast(
