@@ -1780,8 +1780,8 @@ ggplot() +
     subtitle = "Directional arrows indicate the chronological order of movement",
     x = "Longitude",
     y = "Latitude",
-    colour = "Trajectory",
-    shape = "Forecast method"
+    colour = "Trajectory"
+   # shape = "Forecast method"
   ) +
 
   coord_cartesian() +
@@ -1789,7 +1789,7 @@ ggplot() +
   theme_minimal() +
 
   theme(
-    legend.position = "bottom",
+   # legend.position = "bottom",
     plot.title = element_text(face = "bold"),
     panel.grid.minor = element_blank()
   )
@@ -1883,6 +1883,7 @@ a2_forecast_segments <- a2_forecast |>
 
 # 6. Forecast colours
 forecast_colours <- c(
+  "Actual trajectory" = "black",
   "Step-length and turning-angle" = "#1b9e77",
   "Weighted location matching" = "#d95f02",
   "Baseline" = "#7570b3",
@@ -1941,8 +1942,8 @@ ggplot() +
     aes(
       x = LON,
       y = LAT,
-      colour = method,
-      shape = method
+      colour = method
+   #   shape = method
     ),
     size = 2.5
   ) +
@@ -1957,8 +1958,8 @@ ggplot() +
     subtitle = "Directional arrows indicate the chronological order of movement",
     x = "Longitude",
     y = "Latitude",
-    colour = "Trajectory",
-    shape = "Forecast method"
+    colour = "Trajectory"
+   # shape = "Forecast method"
   ) +
 
   coord_cartesian() +
@@ -1966,7 +1967,7 @@ ggplot() +
   theme_minimal() +
 
   theme(
-    legend.position = "bottom",
+  #  legend.position = "bottom",
     plot.title = element_text(face = "bold"),
     panel.grid.minor = element_blank()
   )
