@@ -342,7 +342,7 @@ behaviour_df <- tribble(
 
 kable(
   behaviour_df,
-  col.names = c("Behaviour", "GPS movement characteristics and simulation rules"),
+  col.names = c("Behaviour", "GPS movement characteristics"),
   align = c("l", "l"),
   format = "html",
   table.attr = 'style="width:100%; font-size:0.75em;"'
