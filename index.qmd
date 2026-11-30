@@ -285,6 +285,8 @@ library(gganimate)
 :::
 :::
 
+# {background-image="mapuw.1png.png" background-size="contain"}
+
 # {background-image="mapuw.png" background-size="contain"}
 
 ## Main variables
