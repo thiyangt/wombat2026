@@ -649,7 +649,7 @@ The Future of Animals is in Our Hands:<br> My Role as a Data Scientist in Wildli
 <p><code>track_interpolate()</code> — interpolate missing positions when scientifically appropriate.</p>
 <p><code>track_duplicates()</code> — detect duplicated time stamps or locations.</p>
 <p><code>track_outliers()</code> — flag implausible GPS fixes or speeds.</p>
-<p><code>track_validate()</code> — check identifiers, timestamps, coordinates, and ordering. These are especially important before calculating movement metrics or fitting behavioural models.</p>
+<p><code>track_validate()</code> — check identifiers, time stamps, coordinates, and ordering. These are especially important before calculating movement metrics or fitting behavioural models.</p>
 </section>
 <section id="track-validate" class="slide level2">
 <h2>track validate</h2>
@@ -1001,6 +1001,22 @@ Geodetic CRS:  WGS 84</code></pre>
 <h2></h2>
 
 <img data-src="index_files/figure-revealjs/unnamed-chunk-26-1.png" width="960" class="r-stretch"></section>
+<section id="track_overlaps" class="slide level2">
+<h2><code>track_overlaps</code></h2>
+<ul>
+<li><p>Quantifies spatial overlap between animal home ranges using kernel utilization distributions.</p></li>
+<li><p>Compares estimated spatial utilization areas, not whether two animals were at the same location at the same time.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href=""></a><span class="fu">track_overlap</span>(trk_ele)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 5
+  animal_1 animal_2 intersection_area union_area overlap
+  &lt;chr&gt;    &lt;chr&gt;                &lt;dbl&gt;      &lt;dbl&gt;   &lt;dbl&gt;
+1 f1       m1               22999970.  46025113.   0.500</code></pre>
+</div>
+</div>
+</section>
 <section id="behaviour-and-activity-patterns" class="slide level2">
 <h2>Behaviour and activity patterns</h2>
 <p><code>track_stop()</code> — detect periods of low movement.</p>
@@ -1013,13 +1029,13 @@ Geodetic CRS:  WGS 84</code></pre>
 <section id="detect-stopping-periods-lasting-at-least-2-hours" class="slide level2">
 <h2>Detect stopping periods lasting at least 2 hours</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href=""></a>stops_2h <span class="ot">&lt;-</span> <span class="fu">track_stop</span>(</span>
-<span id="cb21-2"><a href=""></a>  trk_ele,</span>
-<span id="cb21-3"><a href=""></a>  <span class="at">speed_threshold =</span> <span class="fl">0.2</span>,</span>
-<span id="cb21-4"><a href=""></a>  <span class="at">min_duration =</span> <span class="dv">7200</span>,</span>
-<span id="cb21-5"><a href=""></a>  <span class="at">radius =</span> <span class="dv">50</span></span>
-<span id="cb21-6"><a href=""></a>)</span>
-<span id="cb21-7"><a href=""></a>stops_2h</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href=""></a>stops_2h <span class="ot">&lt;-</span> <span class="fu">track_stop</span>(</span>
+<span id="cb23-2"><a href=""></a>  trk_ele,</span>
+<span id="cb23-3"><a href=""></a>  <span class="at">speed_threshold =</span> <span class="fl">0.2</span>,</span>
+<span id="cb23-4"><a href=""></a>  <span class="at">min_duration =</span> <span class="dv">7200</span>,</span>
+<span id="cb23-5"><a href=""></a>  <span class="at">radius =</span> <span class="dv">50</span></span>
+<span id="cb23-6"><a href=""></a>)</span>
+<span id="cb23-7"><a href=""></a>stops_2h</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 48 × 6
    elephant start_time          end_time            duration n_observations
@@ -1042,13 +1058,13 @@ Geodetic CRS:  WGS 84</code></pre>
 <section id="section-29" class="slide level2">
 <h2></h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href=""></a>stops_2h <span class="ot">&lt;-</span> <span class="fu">track_stop</span>(</span>
-<span id="cb23-2"><a href=""></a>  trk_ele,</span>
-<span id="cb23-3"><a href=""></a>  <span class="at">speed_threshold =</span> <span class="dv">1</span>,</span>
-<span id="cb23-4"><a href=""></a>  <span class="at">min_duration =</span> <span class="dv">7200</span>,</span>
-<span id="cb23-5"><a href=""></a>  <span class="at">radius =</span> <span class="dv">50</span></span>
-<span id="cb23-6"><a href=""></a>)</span>
-<span id="cb23-7"><a href=""></a>stops_2h</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href=""></a>stops_2h <span class="ot">&lt;-</span> <span class="fu">track_stop</span>(</span>
+<span id="cb25-2"><a href=""></a>  trk_ele,</span>
+<span id="cb25-3"><a href=""></a>  <span class="at">speed_threshold =</span> <span class="dv">1</span>,</span>
+<span id="cb25-4"><a href=""></a>  <span class="at">min_duration =</span> <span class="dv">7200</span>,</span>
+<span id="cb25-5"><a href=""></a>  <span class="at">radius =</span> <span class="dv">50</span></span>
+<span id="cb25-6"><a href=""></a>)</span>
+<span id="cb25-7"><a href=""></a>stops_2h</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>speed_threshold</code> = 0.2 The elephant’s movement speed must be at or below 0.2 (in the speed unit used by the function, e.g.&nbsp;m/s).</p>
 <p><code>min_duration</code> = 7200 A stopping period must last at least 7,200 seconds (2 hours).</p>
@@ -1057,19 +1073,19 @@ Geodetic CRS:  WGS 84</code></pre>
 <section id="section-30" class="slide level2">
 <h2></h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href=""></a>sl_seasons <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
-<span id="cb24-2"><a href=""></a>  <span class="at">First_Intermonsoon =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>),</span>
-<span id="cb24-3"><a href=""></a>  <span class="at">Southwest_Monsoon =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>),</span>
-<span id="cb24-4"><a href=""></a>  <span class="at">Second_Intermonsoon =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">11</span>),</span>
-<span id="cb24-5"><a href=""></a>  <span class="at">Northeast_Monsoon =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">1</span>, <span class="dv">2</span>)</span>
-<span id="cb24-6"><a href=""></a>)</span>
-<span id="cb24-7"><a href=""></a></span>
-<span id="cb24-8"><a href=""></a>seasonal <span class="ot">&lt;-</span> <span class="fu">track_seasonality</span>(</span>
-<span id="cb24-9"><a href=""></a>  trk_ele,</span>
-<span id="cb24-10"><a href=""></a>  <span class="at">by =</span> <span class="st">"season"</span>,</span>
-<span id="cb24-11"><a href=""></a>  <span class="at">seasons =</span> sl_seasons</span>
-<span id="cb24-12"><a href=""></a>)</span>
-<span id="cb24-13"><a href=""></a>seasonal</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href=""></a>sl_seasons <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb26-2"><a href=""></a>  <span class="at">First_Intermonsoon =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>),</span>
+<span id="cb26-3"><a href=""></a>  <span class="at">Southwest_Monsoon =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>),</span>
+<span id="cb26-4"><a href=""></a>  <span class="at">Second_Intermonsoon =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">11</span>),</span>
+<span id="cb26-5"><a href=""></a>  <span class="at">Northeast_Monsoon =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb26-6"><a href=""></a>)</span>
+<span id="cb26-7"><a href=""></a></span>
+<span id="cb26-8"><a href=""></a>seasonal <span class="ot">&lt;-</span> <span class="fu">track_seasonality</span>(</span>
+<span id="cb26-9"><a href=""></a>  trk_ele,</span>
+<span id="cb26-10"><a href=""></a>  <span class="at">by =</span> <span class="st">"season"</span>,</span>
+<span id="cb26-11"><a href=""></a>  <span class="at">seasons =</span> sl_seasons</span>
+<span id="cb26-12"><a href=""></a>)</span>
+<span id="cb26-13"><a href=""></a>seasonal</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 8 × 6
   elephant period             n_observations total_distance mean_speed max_speed
@@ -1111,22 +1127,22 @@ Geodetic CRS:  WGS 84</code></pre>
 <section id="section-31" class="slide level2">
 <h2></h2>
 
-<img data-src="index_files/figure-revealjs/unnamed-chunk-32-1.png" width="960" class="r-stretch"></section>
+<img data-src="index_files/figure-revealjs/unnamed-chunk-33-1.png" width="960" class="r-stretch"></section>
 <section id="section-32" class="slide level2">
 <h2></h2>
 
-<img data-src="index_files/figure-revealjs/unnamed-chunk-33-1.png" width="960" class="r-stretch"></section>
+<img data-src="index_files/figure-revealjs/unnamed-chunk-34-1.png" width="960" class="r-stretch"></section>
 <section id="section-33" class="slide level2">
 <h2></h2>
 
-<img data-src="index_files/figure-revealjs/unnamed-chunk-34-1.png" width="960" class="r-stretch"></section>
+<img data-src="index_files/figure-revealjs/unnamed-chunk-35-1.png" width="960" class="r-stretch"></section>
 <section id="section-34" class="slide level2">
 <h2></h2>
 <div class="cell">
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="index_files/figure-revealjs/unnamed-chunk-35-1.png" style="width:100.0%;height:100.0%"></p>
+<p><img data-src="index_files/figure-revealjs/unnamed-chunk-36-1.png" style="width:100.0%;height:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -1175,11 +1191,11 @@ v_{y,i} = \frac{y_{i+1}-y_i}{\Delta t_i}
 <section id="section-37" class="slide level2">
 <h2></h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href=""></a>fbaseline <span class="ot">&lt;-</span> <span class="fu">track_forecast_baseline</span>(</span>
-<span id="cb27-2"><a href=""></a>  january_trk, </span>
-<span id="cb27-3"><a href=""></a>  <span class="at">n=</span><span class="dv">3</span>, </span>
-<span id="cb27-4"><a href=""></a>  <span class="at">horizon =</span> <span class="dv">3</span>)</span>
-<span id="cb27-5"><a href=""></a>fbaseline                                   </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href=""></a>fbaseline <span class="ot">&lt;-</span> <span class="fu">track_forecast_baseline</span>(</span>
+<span id="cb29-2"><a href=""></a>  january_trk, </span>
+<span id="cb29-3"><a href=""></a>  <span class="at">n=</span><span class="dv">3</span>, </span>
+<span id="cb29-4"><a href=""></a>  <span class="at">horizon =</span> <span class="dv">3</span>)</span>
+<span id="cb29-5"><a href=""></a>fbaseline                                   </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 5
   COLLARID datetime             step   LON   LAT
@@ -1236,9 +1252,9 @@ w_i = \frac{\lambda^{m-i}}
 <section id="section-40" class="slide level2">
 <h2></h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href=""></a>fsmooth <span class="ot">&lt;-</span> <span class="fu">track_forecast_smooth</span>(january_trk,</span>
-<span id="cb29-2"><a href=""></a>                      <span class="at">horizon =</span> <span class="dv">3</span>)</span>
-<span id="cb29-3"><a href=""></a>fsmooth</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href=""></a>fsmooth <span class="ot">&lt;-</span> <span class="fu">track_forecast_smooth</span>(january_trk,</span>
+<span id="cb31-2"><a href=""></a>                      <span class="at">horizon =</span> <span class="dv">3</span>)</span>
+<span id="cb31-3"><a href=""></a>fsmooth</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Simple feature collection with 6 features and 4 fields
 Geometry type: POINT
@@ -1274,9 +1290,9 @@ Geodetic CRS:  WGS 84
 <section id="section-41" class="slide level2">
 <h2></h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href=""></a>fregression <span class="ot">&lt;-</span> <span class="fu">track_forecast_regression_locationmatch</span>(</span>
-<span id="cb31-2"><a href=""></a>  january_trk, <span class="at">radius =</span> <span class="dv">3000</span>, <span class="at">horizon =</span> <span class="dv">3</span>)</span>
-<span id="cb31-3"><a href=""></a>fregression</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href=""></a>fregression <span class="ot">&lt;-</span> <span class="fu">track_forecast_regression_locationmatch</span>(</span>
+<span id="cb33-2"><a href=""></a>  january_trk, <span class="at">radius =</span> <span class="dv">3000</span>, <span class="at">horizon =</span> <span class="dv">3</span>)</span>
+<span id="cb33-3"><a href=""></a>fregression</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 6
   COLLARID datetime             step   LON   LAT n_matches
@@ -1294,9 +1310,9 @@ Geodetic CRS:  WGS 84
 <h2></h2>
 <p><code>lookback</code>: Historical search window in hours. Default is set to Inf.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href=""></a>fregression <span class="ot">&lt;-</span> <span class="fu">track_forecast_regression_locationmatch</span>(</span>
-<span id="cb33-2"><a href=""></a>  january_trk, <span class="at">radius =</span> <span class="dv">3000</span>, <span class="at">horizon =</span> <span class="dv">3</span>, <span class="at">lookback =</span> <span class="dv">72</span>)</span>
-<span id="cb33-3"><a href=""></a>fregression</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href=""></a>fregression <span class="ot">&lt;-</span> <span class="fu">track_forecast_regression_locationmatch</span>(</span>
+<span id="cb35-2"><a href=""></a>  january_trk, <span class="at">radius =</span> <span class="dv">3000</span>, <span class="at">horizon =</span> <span class="dv">3</span>, <span class="at">lookback =</span> <span class="dv">72</span>)</span>
+<span id="cb35-3"><a href=""></a>fregression</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 6
   COLLARID datetime             step   LON   LAT n_matches
@@ -1325,7 +1341,7 @@ Geodetic CRS:  WGS 84
 <section id="section-43" class="slide level2">
 <h2></h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href=""></a><span class="fu">track_forecast_step_locationmatch</span>(january_trk, <span class="at">radius =</span> <span class="dv">3000</span>, <span class="at">horizon =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href=""></a><span class="fu">track_forecast_step_locationmatch</span>(january_trk, <span class="at">radius =</span> <span class="dv">3000</span>, <span class="at">horizon =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Simple feature collection with 6 features and 6 fields
 Geometry type: POINT
@@ -1358,8 +1374,8 @@ Geodetic CRS:  WGS 84
 <section id="section-45" class="slide level2">
 <h2></h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href=""></a>twt <span class="ot">&lt;-</span> <span class="fu">track_forecast_weighted_locationmatch</span>(january_trk, <span class="at">radius =</span> <span class="dv">3000</span>, <span class="at">horizon =</span> <span class="dv">3</span>)</span>
-<span id="cb37-2"><a href=""></a>twt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href=""></a>twt <span class="ot">&lt;-</span> <span class="fu">track_forecast_weighted_locationmatch</span>(january_trk, <span class="at">radius =</span> <span class="dv">3000</span>, <span class="at">horizon =</span> <span class="dv">3</span>)</span>
+<span id="cb39-2"><a href=""></a>twt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A trackable: 6 x 6 [0.1D]
 #&gt; # Key:       COLLARID [2]
@@ -1382,9 +1398,9 @@ Geodetic CRS:  WGS 84
 <section id="section-46" class="slide level2">
 <h2></h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href=""></a>steplenang <span class="ot">&lt;-</span> <span class="fu">track_forecast_step</span>(january_trk,</span>
-<span id="cb39-2"><a href=""></a>                    <span class="at">horizon =</span> <span class="dv">3</span>)</span>
-<span id="cb39-3"><a href=""></a>steplenang</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href=""></a>steplenang <span class="ot">&lt;-</span> <span class="fu">track_forecast_step</span>(january_trk,</span>
+<span id="cb41-2"><a href=""></a>                    <span class="at">horizon =</span> <span class="dv">3</span>)</span>
+<span id="cb41-3"><a href=""></a>steplenang</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A trackable: 6 x 4 [0.1D]
 #&gt; # Key:       COLLARID [2]
@@ -1403,7 +1419,7 @@ Geodetic CRS:  WGS 84
 <section id="section-47" class="title-slide slide level1 center">
 <h1></h1>
 
-<img data-src="index_files/figure-revealjs/unnamed-chunk-44-1.png" width="960" class="r-stretch"></section>
+<img data-src="index_files/figure-revealjs/unnamed-chunk-45-1.png" width="960" class="r-stretch"></section>
 
 <section>
 <section id="section-48" class="title-slide slide level1 center">
@@ -1413,17 +1429,44 @@ Geodetic CRS:  WGS 84
 <section id="section-49" class="slide level2">
 <h2></h2>
 
-<img data-src="index_files/figure-revealjs/unnamed-chunk-46-1.png" width="960" class="r-stretch"></section>
+<img data-src="index_files/figure-revealjs/unnamed-chunk-47-1.png" width="960" class="r-stretch"></section>
+<section id="whats-next" class="slide level2">
+<h2>What’s next?</h2>
+
+<img data-src="fforms.png" class="r-stretch"></section>
+<section id="section-50" class="slide level2">
+<h2></h2>
+<p><strong>Feature-Based Meta-Learning Method for Trajectory Forecasting</strong></p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Input (X): Historical features</strong></p>
+<p><span class="math display">\[
+\begin{bmatrix}
+\text{Mean speed}\\
+\text{Maximum speed}\\
+\text{Total distance}\\
+\text{Mean turning angle}\\
+\text{Movement intensity}\\
+\text{Day/night activity}\\
+\text{Previous home-range area}\\
+\text{...}
+\end{bmatrix}
+\]</span></p>
+</div><div class="column" style="width:50%;">
+<p><strong>Target (Y)</strong></p>
+<p>Home range in the next month</p>
+</div></div>
+</section>
 <section id="thank-you" class="slide level2">
 <h2>Thank You!</h2>
 <p><br></p>
 <h3 id="explore-trackable">Explore <code>trackable</code></h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href=""></a><span class="co"># Install trackable</span></span>
-<span id="cb41-2"><a href=""></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">"thiyangt/trackable"</span>)</span>
-<span id="cb41-3"><a href=""></a></span>
-<span id="cb41-4"><a href=""></a><span class="co"># Load the package</span></span>
-<span id="cb41-5"><a href=""></a><span class="fu">library</span>(trackable)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href=""></a><span class="co"># Install trackable</span></span>
+<span id="cb43-2"><a href=""></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">"thiyangt/trackable"</span>)</span>
+<span id="cb43-3"><a href=""></a></span>
+<span id="cb43-4"><a href=""></a><span class="co"># Load the package</span></span>
+<span id="cb43-5"><a href=""></a><span class="fu">library</span>(trackable)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><br></p>
 <h3 id="email-ttalagalasjp.ac.lk">Email: ttalagala@sjp.ac.lk</h3>
@@ -1432,52 +1475,52 @@ Geodetic CRS:  WGS 84
 <h2>Target-directed, behaviour-dependent correlated random walk</h2>
 <p>Behaviour-State-Dependent Correlated Random Walk (CRW)</p>
 </section></section>
-<section id="section-50" class="title-slide slide level1 center" data-background-image="do1.png" data-background-size="contain">
+<section id="section-51" class="title-slide slide level1 center" data-background-image="do1.png" data-background-size="contain">
 <h1></h1>
 
 </section>
 
-<section id="section-51" class="title-slide slide level1 center" data-background-image="d02.png" data-background-size="contain">
+<section id="section-52" class="title-slide slide level1 center" data-background-image="d02.png" data-background-size="contain">
 <h1></h1>
 
 </section>
 
-<section id="section-52" class="title-slide slide level1 center" data-background-image="d1.png" data-background-size="contain">
+<section id="section-53" class="title-slide slide level1 center" data-background-image="d1.png" data-background-size="contain">
 <h1></h1>
 
 </section>
 
-<section id="section-53" class="title-slide slide level1 center" data-background-image="d2.png" data-background-size="contain">
+<section id="section-54" class="title-slide slide level1 center" data-background-image="d2.png" data-background-size="contain">
 <h1></h1>
 
 </section>
 
-<section id="section-54" class="title-slide slide level1 center" data-background-image="d3.png" data-background-size="contain">
+<section id="section-55" class="title-slide slide level1 center" data-background-image="d3.png" data-background-size="contain">
 <h1></h1>
 
 </section>
 
-<section id="section-55" class="title-slide slide level1 center" data-background-image="d4.png" data-background-size="contain">
+<section id="section-56" class="title-slide slide level1 center" data-background-image="d4.png" data-background-size="contain">
 <h1></h1>
 
 </section>
 
-<section id="section-56" class="title-slide slide level1 center" data-background-image="d5.png" data-background-size="contain">
+<section id="section-57" class="title-slide slide level1 center" data-background-image="d5.png" data-background-size="contain">
 <h1></h1>
 
 </section>
 
-<section id="section-57" class="title-slide slide level1 center" data-background-image="d6.png" data-background-size="contain">
+<section id="section-58" class="title-slide slide level1 center" data-background-image="d6.png" data-background-size="contain">
 <h1></h1>
 
 </section>
 
-<section id="section-58" class="title-slide slide level1 center" data-background-image="d7.png" data-background-size="contain">
+<section id="section-59" class="title-slide slide level1 center" data-background-image="d7.png" data-background-size="contain">
 <h1></h1>
 
 </section>
 
-<section id="section-59" class="title-slide slide level1 center" data-background-image="d8.png" data-background-size="contain">
+<section id="section-60" class="title-slide slide level1 center" data-background-image="d8.png" data-background-size="contain">
 <h1></h1>
 
 </section>

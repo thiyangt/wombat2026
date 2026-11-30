@@ -426,7 +426,7 @@ trk_ele
 
 `track_outliers()` — flag implausible GPS fixes or speeds.
 
-`track_validate()` — check identifiers, timestamps, coordinates, and ordering.
+`track_validate()` — check identifiers, time stamps, coordinates, and ordering.
 These are especially important before calculating movement metrics or fitting behavioural models.
 
 ## track validate
@@ -1021,6 +1021,16 @@ ggplot(hulls_monthly) +
     vjust = 1
   )
   )
+```
+
+## `track_overlaps`
+
+- Quantifies spatial overlap between animal home ranges using kernel utilization distributions.
+
+- Compares estimated spatial utilization areas, not whether two animals were at the same location at the same time.
+
+```{r, echo=TRUE}
+track_overlap(trk_ele)
 ```
 
 ## Behaviour and activity patterns
@@ -1962,6 +1972,47 @@ ggplot() +
   )
 ```
 
+## What's next?
+
+![](fforms.png)
+
+## 
+
+**Feature-Based Meta-Learning Method for Trajectory Forecasting**
+
+::: {.columns}
+
+::: {.column width="50%"}
+
+**Input (X): Historical  features**
+
+$$
+\begin{bmatrix}
+\text{Mean speed}\\
+\text{Maximum speed}\\
+\text{Total distance}\\
+\text{Mean turning angle}\\
+\text{Movement intensity}\\
+\text{Day/night activity}\\
+\text{Previous home-range area}\\
+\text{...}
+\end{bmatrix}
+$$
+
+
+:::
+
+::: {.column width="50%"}
+
+**Target (Y)**
+
+Home range in the next month
+
+:::
+
+:::
+
+
 ## Thank You!
 
 <br>
@@ -1979,6 +2030,10 @@ library(trackable)
 <br>
 
 ### Email: ttalagala@sjp.ac.lk
+
+
+
+
 
 
 ## Target-directed, behaviour-dependent correlated random walk
