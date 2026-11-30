@@ -1795,7 +1795,7 @@ ggplot() +
   )
 ```
 
-# 
+
 
 ```{r}
 library(sf)
@@ -1912,7 +1912,7 @@ ggplot() +
 
   # Original GPS locations
   geom_point(
-    data = a1_actual,
+    data = a2_actual,
     aes(LON, LAT),
     colour = "black",
     size = 2
