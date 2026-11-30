@@ -422,7 +422,7 @@ trk_ele
 
 `track_interpolate()` — interpolate missing positions when scientifically appropriate.
 
-`track_duplicates()` — detect duplicated timestamps or locations.
+`track_duplicates()` — detect duplicated time stamps or locations.
 
 `track_outliers()` — flag implausible GPS fixes or speeds.
 
@@ -496,6 +496,7 @@ ggplot() +
 ## Wet Period 
 
 ```{r}
+#| out.height: "100%"
 library(dplyr)
 library(ggplot2)
 library(ggspatial)
@@ -554,6 +555,7 @@ ggplot() +
 ## Wet Period 
 
 ```{r}
+#| out.height: "100%"
 library(dplyr)
 library(ggplot2)
 library(ggspatial)
@@ -600,11 +602,13 @@ ggplot() +
   ) +
   theme_minimal()
 ```
-# {background-image="map.tiff" background-size="contain"}
+
+# {background-image="mapuw.png" background-size="contain"}
 
 ## Dry Period
 
 ```{r}
+#| out.height: "100%"
 library(dplyr)
 library(ggplot2)
 library(ggspatial)
@@ -663,6 +667,7 @@ ggplot() +
 ## Dry Period
 
 ```{r}
+#| out.height: "100%"
 library(dplyr)
 library(ggplot2)
 library(ggspatial)
@@ -717,9 +722,13 @@ ggplot() +
   ) +
   theme_minimal()
 ```
+
+# {background-image="mapuw.png" background-size="contain"}
+
 ## 
 
 ```{r}
+#| out.height: "100%"
 library(dplyr)
 library(ggplot2)
 library(scales)
@@ -1497,15 +1506,13 @@ fregression
 
 ##
 
-`lookback`: Historical search window in hours. Defaults to Inf.
+`lookback`: Historical search window in hours. Default is set to Inf.
 
 ```{r, echo=TRUE}
 fregression <- track_forecast_regression_locationmatch(
   january_trk, radius = 3000, horizon = 3, lookback = 72)
 fregression
 ```
-
-## 
 
 
 ## Historical Matching and Median-Based Forecasting
