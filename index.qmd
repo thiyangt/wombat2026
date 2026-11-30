@@ -909,7 +909,7 @@ activity %>%
   )
 ```
 
-# Home range 
+## Home range 
 
 `track_hull()` — calculate a convex hull around observed locations.
 
